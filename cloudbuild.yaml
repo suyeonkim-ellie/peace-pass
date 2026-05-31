@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────
+# Peace Path 통합 CI/CD
+# GitHub push → 백엔드(Cloud Run) + 프론트(Firebase Hosting) 자동 배포
+# 사전 설정·권한은 DEPLOY.md 참고
+# ─────────────────────────────────────────────────────────
+steps:
+  # ① 백엔드 → Cloud Run 배포
+  #    GEMINI_API_KEY는 Secret Manager에서 주입 (DEPLOY.md 3단계)
+  - id: 'deploy-backend'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'dmz'
+      - '--source=backend'
+      - '--region=asia-northeast3'
+      - '--allow-unauthenticated'
+      - '--set-env-vars=FIRESTORE_DATABASE=dmz-store,PLACE_COLLECTION=places,RELATION_COLLECTION=placeRelations'
+      - '--set-secrets=GEMINI_API_KEY=gemini-api-key:latest'
+
+  # ② 프론트 → 의존성 설치
+  - id: 'frontend-install'
+    name: 'node:20'
+    dir: 'frontend-react'
+    entrypoint: npm
+    args: ['ci']
+
+  # ③ 프론트 → 빌드 (백엔드 URL 주입)
+  - id: 'frontend-build'
+    name: 'node:20'
+    dir: 'frontend-react'
+    entrypoint: npm
+    args: ['run', 'build']
+    env:
+      - 'VITE_API_URL=https://dmz-453977595295.asia-northeast3.run.app'
+
+  # ④ 프론트 → Firebase Hosting 배포
+  #    'firebase' 빌더 이미지는 사전 1회 빌드 필요 (DEPLOY.md 2단계)
+  - id: 'deploy-frontend'
+    name: 'gcr.io/$PROJECT_ID/firebase'
+    dir: 'frontend-react'
+    args: ['deploy', '--only', 'hosting', '--project', '$PROJECT_ID']
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: '1200s'

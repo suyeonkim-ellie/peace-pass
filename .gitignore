@@ -1,0 +1,38 @@
+# ───── 시크릿 / 환경변수 ─────
+.env
+.env.*
+!.env.example
+env
+
+# ───── Python (backend) ─────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.tourapi_cache/
+
+# ───── Node / React (frontend-react) ─────
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# ───── Firebase 배포 캐시 ─────
+.firebase/
+
+# ───── 로그 ─────
+*.log
+server.out.log
+server.err.log
+
+# ───── OS / 에디터 ─────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+
+# ───── GCP 인증 (절대 커밋 금지) ─────
+*-service-account.json
+*-credentials.json
+gcp-key*.json
