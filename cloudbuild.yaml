@@ -5,8 +5,6 @@
 # ─────────────────────────────────────────────────────────
 steps:
   # ① 백엔드 → Cloud Run 배포
-  #    GEMINI_API_KEY는 Secret Manager가 아니라
-  #    Cloud Run 환경변수에 수동 등록해서 유지함
   - id: 'deploy-backend'
     name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
@@ -18,6 +16,7 @@ steps:
       - '--region=asia-northeast3'
       - '--allow-unauthenticated'
       - '--update-env-vars=FIRESTORE_DATABASE=dmz-store,PLACE_COLLECTION=places,RELATION_COLLECTION=placeRelations'
+
 
   # ② 프론트 → 의존성 설치
   - id: 'frontend-install'
@@ -38,7 +37,7 @@ steps:
   # ④ 프론트 → Firebase Hosting 배포
   #    'firebase' 빌더 이미지는 사전 1회 빌드 필요 (DEPLOY.md 2단계)
   - id: 'deploy-frontend'
-    name: 'gcr.io/$PROJECT_ID/firebase'
+    name: 'us-docker.pkg.dev/firebase-cli/us/firebase'
     dir: 'frontend-react'
     args: ['deploy', '--only', 'hosting', '--project', '$PROJECT_ID']
 
