@@ -5,7 +5,8 @@
 # ─────────────────────────────────────────────────────────
 steps:
   # ① 백엔드 → Cloud Run 배포
-  #    GEMINI_API_KEY는 Secret Manager에서 주입 (DEPLOY.md 3단계)
+  #    GEMINI_API_KEY는 Secret Manager가 아니라
+  #    Cloud Run 환경변수에 수동 등록해서 유지함
   - id: 'deploy-backend'
     name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
@@ -16,8 +17,7 @@ steps:
       - '--source=backend'
       - '--region=asia-northeast3'
       - '--allow-unauthenticated'
-      - '--set-env-vars=FIRESTORE_DATABASE=dmz-store,PLACE_COLLECTION=places,RELATION_COLLECTION=placeRelations'
-      - '--set-secrets=GEMINI_API_KEY=gemini-api-key:latest'
+      - '--update-env-vars=FIRESTORE_DATABASE=dmz-store,PLACE_COLLECTION=places,RELATION_COLLECTION=placeRelations'
 
   # ② 프론트 → 의존성 설치
   - id: 'frontend-install'
